@@ -1,20 +1,34 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-let nextId = 2;
+const initialState = JSON.parse(localStorage.getItem("jobs")) || [];
 
 const jobsSlice = createSlice({
   name: "jobs",
-  initialState: [
-    { id: 1, subServiceId: 1, title: "Route 23 Delivery", driver: "Arun", status: "Active", createdAt: "2025-11-10" },
-  ],
+  initialState,
   reducers: {
-    addJob: (state, action) => state.push({ id: nextId++, ...action.payload }),
-    editJob: (state, action) => {
-      const idx = state.findIndex(j => j.id === action.payload.id);
-      if (idx !== -1) state[idx] = action.payload;
+    addJob: (state, action) => {
+      const newJob = {
+        id: Date.now(),
+        ...action.payload,
+      };
+      state.push(newJob);
+      localStorage.setItem("jobs", JSON.stringify(state));
     },
-    removeJob: (state, action) => state.filter(j => j.id !== action.payload),
-  },
+
+    editJob: (state, action) => {
+      const index = state.findIndex(j => j.id === action.payload.id);
+      if (index !== -1) {
+        state[index] = { ...state[index], ...action.payload };
+        localStorage.setItem("jobs", JSON.stringify(state));
+      }
+    },
+
+    removeJob: (state, action) => {
+      const updated = state.filter(j => j.id !== action.payload);
+      localStorage.setItem("jobs", JSON.stringify(updated));
+      return updated; // important
+    }
+  }
 });
 
 export const { addJob, editJob, removeJob } = jobsSlice.actions;
